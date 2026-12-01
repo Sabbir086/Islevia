@@ -1,15 +1,20 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { fetchSonadiaCatalog } from "@/lib/supabase";
+import {
+  fetchVesperaCatalog,
+  fetchVesperaProviders,
+  fetchVesperaViews,
+} from "@/lib/supabase";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { CatalogCacheSync } from "@/components/sonadia/CatalogCacheSync";
 import { InquiryLookupClient } from "@/components/sonadia/InquiryLookupClient";
 
 export const metadata: Metadata = {
-  title: "My Requests — Inquiry Status Lookup | Islevia",
+  title: "My Requests — Inquiry Status & Offline Queue | Islevia",
   description:
-    "Look up your Sonadia Island trip inquiry status using your reference code.",
+    "Track your Vespera Archipelago trip inquiry by reference code or manage locally queued offline inquiries.",
 };
 
 async function RequestsPageContent({
@@ -17,13 +22,25 @@ async function RequestsPageContent({
 }: {
   searchParams: Promise<{ ref?: string }>;
 }) {
-  const [{ ref }, { sites }] = await Promise.all([
-    searchParams,
-    fetchSonadiaCatalog(),
-  ]);
+  const [{ ref }, { islands, sites, routes }, { providers, services }, views] =
+    await Promise.all([
+      searchParams,
+      fetchVesperaCatalog(),
+      fetchVesperaProviders(),
+      fetchVesperaViews(),
+    ]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <CatalogCacheSync
+        islands={islands}
+        sites={sites}
+        views={views}
+        routes={routes}
+        providers={providers}
+        services={services}
+      />
+
       <nav aria-label="Breadcrumb" className="text-xs text-foreground/70">
         <ol className="flex items-center gap-2">
           <li>
@@ -38,14 +55,14 @@ async function RequestsPageContent({
 
       <header className="mt-4 max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-forest">
-          Inquiry Status
+          Inquiry Management &amp; Sync
         </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          Track your Sonadia inquiry
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Track your Vespera inquiries
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-foreground/75 sm:text-base">
-          Enter your reference code to view the latest status, or manage
-          offline inquiries saved on this browser.
+          Check server status using your reference code, or retry locally
+          queued offline inquiries saved in this browser.
         </p>
       </header>
 

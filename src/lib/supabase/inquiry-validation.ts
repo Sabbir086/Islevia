@@ -52,7 +52,7 @@ export function validateInquirySubmission(
 
   const siteId = typeof raw.siteId === "string" ? raw.siteId.trim() : "";
   if (!siteId || !UUID_REGEX.test(siteId)) {
-    errors.push("A valid Sonadia directional site ID (UUID) is required.");
+    errors.push("A valid island site ID (UUID) is required.");
   }
 
   const viewId =

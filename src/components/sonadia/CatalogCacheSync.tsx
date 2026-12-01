@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type {
   DestinationRow,
   DestinationSiteRow,
+  IslandRouteRow,
   LocalProviderRow,
   ProviderServiceRow,
   SiteViewRow,
@@ -12,19 +13,28 @@ import {
   loadCachedSonadiaCatalog,
   saveCachedSonadiaCatalog,
 } from "@/lib/storage/sonadia-catalog-cache";
+import {
+  getCatalogFreshnessState,
+  loadCachedVesperaCatalog,
+  saveCachedVesperaCatalog,
+} from "@/lib/storage/vespera-catalog-cache";
 
 interface CatalogCacheSyncProps {
   destination?: DestinationRow;
+  islands?: readonly DestinationRow[];
   sites?: readonly DestinationSiteRow[];
   views?: readonly SiteViewRow[];
+  routes?: readonly IslandRouteRow[];
   providers?: readonly LocalProviderRow[];
   services?: readonly ProviderServiceRow[];
 }
 
 export function CatalogCacheSync({
   destination,
+  islands,
   sites,
   views = [],
+  routes = [],
   providers = [],
   services = [],
 }: CatalogCacheSyncProps) {
@@ -39,7 +49,20 @@ export function CatalogCacheSync({
         typeof navigator !== "undefined" ? navigator.onLine : true;
       setIsOffline(!online);
 
-      if (online && destination && sites) {
+      if (online && islands && islands.length > 0 && sites) {
+        const nowIso = new Date().toISOString();
+        await saveCachedVesperaCatalog({
+          cachedAt: nowIso,
+          source: "supabase",
+          islands,
+          sites,
+          views,
+          routes,
+          providers,
+          services,
+        });
+        if (!cancelled) setCachedAt(nowIso);
+      } else if (online && destination && sites) {
         const nowIso = new Date().toISOString();
         await saveCachedSonadiaCatalog({
           cachedAt: nowIso,
@@ -51,6 +74,11 @@ export function CatalogCacheSync({
         });
         if (!cancelled) setCachedAt(nowIso);
       } else {
+        const vesperaCached = await loadCachedVesperaCatalog();
+        if (!cancelled && vesperaCached) {
+          setCachedAt(vesperaCached.cachedAt);
+          return;
+        }
         const cached = await loadCachedSonadiaCatalog();
         if (!cancelled && cached) {
           setCachedAt(cached.cachedAt);
@@ -69,10 +97,24 @@ export function CatalogCacheSync({
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, [destination, providers, services, sites, views]);
+  }, [destination, islands, providers, routes, services, sites, views]);
 
-  if (!isOffline || !cachedAt) {
+  const freshness = getCatalogFreshnessState(cachedAt, !isOffline);
+
+  if (!isOffline && freshness !== "stale") {
     return null;
+  }
+
+  if (!cachedAt) {
+    return (
+      <div
+        role="status"
+        className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950"
+      >
+        Offline mode: Live catalog is unavailable. Showing locally bundled
+        fallback data where available.
+      </div>
+    );
   }
 
   return (
@@ -80,8 +122,7 @@ export function CatalogCacheSync({
       role="status"
       className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950"
     >
-      Cached offline view: Showing Sonadia catalog saved on this device (last
-      updated{" "}
+      Cached data available (last updated{" "}
       {new Date(cachedAt).toLocaleString("en-US", {
         dateStyle: "medium",
         timeStyle: "short",

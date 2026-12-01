@@ -8,6 +8,7 @@ import type {
 } from "@/lib/supabase";
 import {
   loadLocalSonadiaInquiries,
+  retryLocalInquiry,
   syncQueuedSonadiaInquiries,
   type LocalSonadiaInquiryRecord,
 } from "@/lib/storage/sonadia-inquiry-store";
@@ -78,30 +79,44 @@ export function InquiryLookupClient({
     }
   }, []);
 
-  const refreshAndSyncLocal = useCallback(async () => {
+  const refreshAndSyncLocal = useCallback(async (manual = false) => {
     const existing = await loadLocalSonadiaInquiries();
     setLocalRecords(existing);
 
     const hasPending = existing.some(
-      (r) => r.state === "queued_offline" || r.state === "failed",
+      (r) =>
+        r.state === "queued_offline" ||
+        r.state === "failed" ||
+        (manual && r.state === "needs_attention"),
     );
     if (
       hasPending &&
       typeof navigator !== "undefined" &&
       navigator.onLine
     ) {
-      const summary = await syncQueuedSonadiaInquiries();
+      const summary = await syncQueuedSonadiaInquiries({ manual });
       const updated = await loadLocalSonadiaInquiries();
       setLocalRecords(updated);
       if (summary.synced > 0) {
         setSyncMessage(
-          `Submitted ${summary.synced} queued inquiry(ies) to Supabase.`,
+          `Synchronized ${summary.synced} queued inquiry(ies) with the server.`,
         );
-      } else if (summary.failed > 0) {
+      } else if (summary.failed > 0 || summary.needsAttention > 0) {
         setSyncMessage(
-          `${summary.failed} queued inquiry(ies) could not be submitted yet.`,
+          `${summary.failed + summary.needsAttention} inquiry(ies) could not be synchronized yet. Retry is available.`,
         );
       }
+    }
+  }, []);
+
+  const handleRetrySingle = useCallback(async (idempotencyKey: string) => {
+    const summary = await retryLocalInquiry(idempotencyKey);
+    const updated = await loadLocalSonadiaInquiries();
+    setLocalRecords(updated);
+    if (summary.synced > 0) {
+      setSyncMessage("Inquiry synchronized successfully.");
+    } else {
+      setSyncMessage("Retry did not succeed yet. Your inquiry remains saved locally.");
     }
   }, []);
 
@@ -222,7 +237,7 @@ export function InquiryLookupClient({
               <div>
                 <dt className="text-foreground/60">Site</dt>
                 <dd className="font-medium text-foreground">
-                  {siteMap.get(lookupResult.site_id) ?? "Sonadia Site"}
+                  {siteMap.get(lookupResult.site_id) ?? "Archived / Historical Site"}
                 </dd>
               </div>
               <div>
@@ -269,7 +284,7 @@ export function InquiryLookupClient({
 
           <button
             type="button"
-            onClick={() => void refreshAndSyncLocal()}
+            onClick={() => void refreshAndSyncLocal(true)}
             className="rounded-xl border border-forest bg-background px-4 py-2 text-xs font-semibold text-forest hover:bg-forest hover:text-background"
           >
             Sync Queued Inquiries
@@ -294,7 +309,7 @@ export function InquiryLookupClient({
               href="/plan"
               className="mt-3 inline-flex text-xs font-semibold text-forest underline underline-offset-2"
             >
-              Plan a Sonadia trip →
+              Plan a Vespera journey →
             </Link>
           </div>
         ) : (
@@ -307,6 +322,7 @@ export function InquiryLookupClient({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-foreground">
+                      {rec.islandName ? `${rec.islandName} · ` : ""}
                       {rec.siteName}
                       {rec.providerName ? ` · ${rec.providerName}` : ""}
                     </p>
@@ -329,14 +345,14 @@ export function InquiryLookupClient({
                     }`}
                   >
                     {rec.state === "queued_offline"
-                      ? "Queued offline"
+                      ? "Saved locally · Queued offline"
                       : rec.state === "submitted"
-                        ? "Submitted"
+                        ? "Synchronized · Submitted"
                         : rec.state === "submitting"
-                          ? "Submitting"
+                          ? "Synchronizing..."
                           : rec.state === "needs_attention"
                             ? "Needs attention"
-                            : "Failed"}
+                            : "Sync failed · Retry available"}
                   </span>
                 </div>
 
@@ -360,6 +376,18 @@ export function InquiryLookupClient({
 
                 {rec.lastError && (
                   <p className="mt-2 text-xs text-red-800">{rec.lastError}</p>
+                )}
+
+                {(rec.state === "failed" || rec.state === "queued_offline") && (
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleRetrySingle(rec.idempotencyKey)}
+                      className="text-xs font-semibold text-forest underline underline-offset-2 hover:text-forest/80"
+                    >
+                      Retry sync now
+                    </button>
+                  </div>
                 )}
               </article>
             ))}

@@ -1,5 +1,13 @@
 export type SiteDirection = "north" | "south" | "east" | "west";
-export type ViewCategory = "beach" | "forest" | "hill" | "other";
+export type ViewCategory =
+  | "beach"
+  | "forest"
+  | "hill"
+  | "lagoon"
+  | "mangrove"
+  | "tidal_flat"
+  | "waterfall"
+  | "other";
 export type ProviderCategory =
   | "boat_operator"
   | "tour_guide"
@@ -19,9 +27,13 @@ export type DestinationRow = {
   slug: string;
   name: string;
   country: string;
+  region_label?: string | null;
   summary: string;
   description: string;
   hero_image_url: string | null;
+  category_tags?: string[];
+  natural_highlights?: string[];
+  is_fictional?: boolean;
   is_published: boolean;
   is_verified: boolean;
   created_at: string;
@@ -73,8 +85,27 @@ export type LocalProviderRow = {
   whatsapp: string | null;
   availability_notes: string | null;
   image_url: string | null;
+  capacity?: number | null;
+  route_slugs?: string[];
+  is_simulated?: boolean;
   is_published: boolean;
   is_verified: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type IslandRouteRow = {
+  id: string;
+  slug: string;
+  name: string;
+  origin_label: string;
+  destination_id: string;
+  stop_names: string[];
+  duration_minutes: number;
+  route_note: string;
+  is_fictional: boolean;
+  is_published: boolean;
+  sort_order: number;
   created_at: string;
   updated_at: string;
 };
@@ -157,6 +188,12 @@ export type Database = {
         Row: LocalProviderRow;
         Insert: Partial<LocalProviderRow>;
         Update: Partial<LocalProviderRow>;
+        Relationships: [];
+      };
+      island_routes: {
+        Row: IslandRouteRow;
+        Insert: Partial<IslandRouteRow>;
+        Update: Partial<IslandRouteRow>;
         Relationships: [];
       };
       provider_services: {

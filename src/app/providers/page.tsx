@@ -1,30 +1,41 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { fetchSonadiaCatalog, fetchVerifiedProviders } from "@/lib/supabase";
+import {
+  fetchVesperaCatalog,
+  fetchVesperaProviders,
+  fetchVesperaViews,
+} from "@/lib/supabase";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { ProvidersDirectoryClient } from "@/components/sonadia/ProvidersDirectoryClient";
 import { CatalogCacheSync } from "@/components/sonadia/CatalogCacheSync";
+import { VesperaProvidersClient } from "@/components/vespera/VesperaProvidersClient";
 
 export const metadata: Metadata = {
-  title: "Local Boat Operators & Providers — Sonadia Island | Islevia",
+  title: "Simulated Boat Operators & Providers — Vespera Archipelago | Islevia",
   description:
-    "Browse verified local boat operators, tour guides, and tourism service providers for Sonadia Island, Bangladesh.",
+    "Explore simulated local boat operators and demo services across Niltir, Mossreach, Tideglass, and Rainhaven.",
 };
 
 async function ProvidersDirectoryContent() {
-  const [{ destination, sites }, { providers, services, source }] =
-    await Promise.all([fetchSonadiaCatalog(), fetchVerifiedProviders()]);
+  const [{ islands, sites, routes, source }, { providers, services }, views] =
+    await Promise.all([
+      fetchVesperaCatalog(),
+      fetchVesperaProviders(),
+      fetchVesperaViews(),
+    ]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <CatalogCacheSync
-        destination={destination}
+        islands={islands}
         sites={sites}
+        views={views}
+        routes={routes}
         providers={providers}
         services={services}
       />
+
       <nav aria-label="Breadcrumb" className="text-xs text-foreground/70">
         <ol className="flex items-center gap-2">
           <li>
@@ -33,33 +44,35 @@ async function ProvidersDirectoryContent() {
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="font-medium text-foreground">Local Providers</li>
+          <li className="font-medium text-foreground">Providers</li>
         </ol>
       </nav>
 
       <header className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+        <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wider text-forest">
-            Community Directory
+            Simulated Operator Directory
           </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Local Boat Operators &amp; Providers
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            Vespera Demo Boat Operators
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/75 sm:text-base">
-            Connect directly with verified local providers serving Sonadia
-            Island, or send a password-free quote request through the Trip
-            Planner.
+          <p className="mt-2 text-sm leading-relaxed text-foreground/75 sm:text-base">
+            Browse simulated local operators serving Vespera&apos;s inner sound,
+            estuary, lagoon, and outer-ridge routes, then preselect an operator
+            in the Trip Planner.
           </p>
         </div>
 
-        <span className="self-start rounded-full border border-border-subtle bg-surface-soft px-3 py-1 text-xs text-foreground/75">
-          Source: {source === "supabase" ? "Live Supabase" : "Draft fallback"}
+        <span className="self-start rounded-full border border-border-subtle bg-surface-soft px-3 py-1 text-xs font-medium text-forest">
+          {source === "supabase" ? "Live Supabase Catalog" : "Local Seed Fallback"}
         </span>
       </header>
 
       <div className="mt-8">
-        <ProvidersDirectoryClient
+        <VesperaProvidersClient
+          islands={islands}
           sites={sites}
+          routes={routes}
           providers={providers}
           services={services}
         />
@@ -76,7 +89,7 @@ export default function ProvidersPage() {
         <Suspense
           fallback={
             <div className="mx-auto max-w-6xl px-4 py-16 text-sm text-foreground/70 sm:px-6 lg:px-8">
-              Loading verified local providers...
+              Loading simulated Vespera operators...
             </div>
           }
         >

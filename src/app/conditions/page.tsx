@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SonadiaConditionsClient } from "@/components/sonadia/SonadiaConditionsClient";
+import { VesperaConditionsClient } from "@/components/vespera/VesperaConditionsClient";
 
 export const metadata: Metadata = {
-  title: "Conditions & Travel Awareness — Sonadia Island | Islevia",
+  title: "Conditions & Environmental Intelligence — Vespera Archipelago | Islevia",
   description:
-    "Transparent rule-based travel advisory for Sonadia Island. Live marine weather is unavailable unless a verified source is connected.",
+    "Explore deterministic simulated weather and sea-state advisories across Niltir, Mossreach, Tideglass, and Rainhaven.",
 };
 
 export default function ConditionsPage() {
@@ -32,20 +32,20 @@ export default function ConditionsPage() {
 
           <header className="mt-4 max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-forest">
-              Weather &amp; Travel Awareness
+              Environmental Intelligence · Simulated Demo
             </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Sonadia Island Conditions
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Vespera Conditions &amp; Advisory
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-foreground/75 sm:text-base">
-              Evaluated by Islevia&apos;s deterministic rule engine. No live
-              Sonadia weather feed is connected yet; illustrative demo profiles
-              are provided only to demonstrate advisory behavior.
+              Test how Islevia&apos;s deterministic rule engine evaluates Calm,
+              Monsoon, Storm, and Stale / Missing scenarios across all four
+              fictional Vespera islands.
             </p>
           </header>
 
           <div className="mt-8">
-            <SonadiaConditionsClient />
+            <VesperaConditionsClient />
           </div>
         </div>
       </main>

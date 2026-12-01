@@ -1,31 +1,41 @@
-const SHELL_CACHE = "islevia-shell-v7";
-const RUNTIME_CACHE = "islevia-runtime-v7";
+const SHELL_CACHE = "islevia-shell-v8";
+const RUNTIME_CACHE = "islevia-runtime-v8";
 
 const PRECACHE_URLS = [
   "/",
-  "/sonadia",
-  "/sonadia/north",
-  "/sonadia/south",
-  "/sonadia/east",
-  "/sonadia/west",
+  "/islands",
+  "/islands/niltir",
+  "/islands/mossreach",
+  "/islands/tideglass",
+  "/islands/rainhaven",
+  "/routes",
   "/conditions",
   "/providers",
   "/plan",
   "/requests",
   "/manifest.webmanifest",
   "/branding/islevia-logo.png",
-  "/images/hero/sonadia-beach-hero.webp",
-  "/images/sites/north-coastal-trees-and-shelter.webp",
-  "/images/sites/south-red-crab-beach.webp",
-  "/images/sites/east-sunset-beach-camping.webp",
-  "/images/sites/west-open-coastal-grassland.webp",
+  "/images/hero/vespera-hero.webp",
+  "/images/islands/niltir.webp",
+  "/images/islands/mossreach.webp",
+  "/images/islands/tideglass.webp",
+  "/images/islands/rainhaven.webp",
   "/icons/icon-192.svg",
   "/icons/icon-512.svg",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(PRECACHE_URLS)),
+    caches.open(SHELL_CACHE).then((cache) =>
+      Promise.allSettled(
+        PRECACHE_URLS.map(async (path) => {
+          const response = await fetch(path, { cache: "no-cache" });
+          if (response && response.ok) {
+            await cache.put(path, response);
+          }
+        }),
+      ),
+    ),
   );
 });
 
@@ -62,14 +72,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navigation requests: network-first with cached app-shell fallback.
+  // Never cache private inquiry API responses or dynamic API payloads.
+  if (url.pathname.startsWith("/api/")) {
+    return;
+  }
+
+  // Navigation requests: network-first with cached route or app-shell fallback.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put("/", copy));
+            caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
           }
           return response;
         })
@@ -82,13 +97,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets & local imagery: cache-first with runtime cache population.
-  if (
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/images/") ||
-    url.pathname.startsWith("/icons/") ||
-    url.pathname === "/manifest.webmanifest"
-  ) {
+  // Content-hashed Next.js static bundles: cache-first.
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) {
@@ -103,6 +113,33 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         });
+      }),
+    );
+    return;
+  }
+
+  // Local imagery, icons, branding, and manifest: stale-while-revalidate.
+  if (
+    url.pathname.startsWith("/images/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/branding/") ||
+    url.pathname === "/manifest.webmanifest"
+  ) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches
+                .open(RUNTIME_CACHE)
+                .then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
       }),
     );
   }

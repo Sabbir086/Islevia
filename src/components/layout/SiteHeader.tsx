@@ -20,10 +20,10 @@ export interface SiteHeaderProps {
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
-  { href: "/sonadia", label: "Sonadia" },
-  { href: "/#sites", label: "Explore Sites" },
-  { href: "/providers", label: "Local Providers" },
+  { href: "/islands", label: "Islands" },
+  { href: "/routes", label: "Routes" },
   { href: "/conditions", label: "Conditions" },
+  { href: "/providers", label: "Providers" },
   { href: "/requests", label: "My Requests" },
 ] as const;
 
@@ -36,9 +36,19 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
   const [syncToast, setSyncToast] = useState<string | null>(null);
+  const [internalSwUpdate, setInternalSwUpdate] = useState<(() => void) | null>(
+    null,
+  );
+
+  const hasSwUpdate = swUpdateAvailable || internalSwUpdate !== null;
+  const applySwUpdate = onApplySwUpdate ?? internalSwUpdate ?? undefined;
 
   useEffect(() => {
-    registerServiceWorker();
+    registerServiceWorker({
+      onUpdateAvailable: (apply) => {
+        setInternalSwUpdate(() => apply);
+      },
+    });
 
     const handleOnline = async () => {
       setIsOnline(true);
@@ -128,10 +138,10 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
             <span>{isOnline ? "Online" : "Offline"}</span>
           </span>
 
-          {swUpdateAvailable && onApplySwUpdate && (
+          {hasSwUpdate && applySwUpdate && (
             <button
               type="button"
-              onClick={onApplySwUpdate}
+              onClick={applySwUpdate}
               className="hidden rounded-lg border border-forest bg-surface-soft px-2.5 py-1 text-xs font-semibold text-forest hover:bg-forest hover:text-background sm:inline-flex"
             >
               Update app
@@ -146,7 +156,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
                 : "bg-forest text-background hover:bg-forest/90 focus-visible:outline-forest"
             }`}
           >
-            Plan Trip
+            Plan Journey
           </Link>
 
           <button
@@ -231,7 +241,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-xl bg-forest px-4 py-2.5 text-center text-sm font-semibold text-background"
               >
-                Plan Trip
+                Plan Journey
               </Link>
             </li>
           </ul>

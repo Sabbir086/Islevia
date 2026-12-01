@@ -2,35 +2,54 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  fetchSonadiaCatalog,
-  fetchVerifiedProviders,
-  fetchVerifiedViewsForSonadia,
+  fetchVesperaCatalog,
+  fetchVesperaProviders,
+  fetchVesperaViews,
 } from "@/lib/supabase";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { PlanInquiryForm } from "@/components/sonadia/PlanInquiryForm";
+import { CatalogCacheSync } from "@/components/sonadia/CatalogCacheSync";
+import { VesperaPlanWizard } from "@/components/vespera/VesperaPlanWizard";
 
 export const metadata: Metadata = {
-  title: "Plan Your Trip — Sonadia Island | Islevia",
+  title: "Plan Your Journey — Vespera Archipelago | Islevia",
   description:
-    "Submit a password-free trip or boat inquiry for Sonadia Island, Bangladesh.",
+    "Plan a simulated trip across Niltir, Mossreach, Tideglass, or Rainhaven with offline-capable inquiry queuing.",
 };
 
 async function PlanPageContent({
   searchParams,
 }: {
-  searchParams: Promise<{ site?: string; provider?: string }>;
+  searchParams: Promise<{
+    island?: string;
+    site?: string;
+    route?: string;
+    provider?: string;
+  }>;
 }) {
-  const [{ site, provider }, { sites }, { providers, services }, views] =
-    await Promise.all([
-      searchParams,
-      fetchSonadiaCatalog(),
-      fetchVerifiedProviders(),
-      fetchVerifiedViewsForSonadia(),
-    ]);
+  const [
+    { island, site, route, provider },
+    { islands, sites, routes },
+    { providers, services },
+    views,
+  ] = await Promise.all([
+    searchParams,
+    fetchVesperaCatalog(),
+    fetchVesperaProviders(),
+    fetchVesperaViews(),
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <CatalogCacheSync
+        islands={islands}
+        sites={sites}
+        views={views}
+        routes={routes}
+        providers={providers}
+        services={services}
+      />
+
       <nav aria-label="Breadcrumb" className="text-xs text-foreground/70">
         <ol className="flex items-center gap-2">
           <li>
@@ -39,31 +58,35 @@ async function PlanPageContent({
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="font-medium text-foreground">Plan Your Trip</li>
+          <li className="font-medium text-foreground">Plan Journey</li>
         </ol>
       </nav>
 
       <header className="mt-4 max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-forest">
-          Password-Free Trip Inquiry
+          Password-Free Trip Planner · Vespera Archipelago
         </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          Plan your Sonadia Island visit
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Plan your Vespera journey
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-foreground/75 sm:text-base">
-          Choose a directional site, group size, and optional local provider to
-          request availability or a quote. Offline inquiries are saved locally
-          until connectivity returns.
+          Select an island, landing site, fictional route, and optional demo
+          operator. Offline inquiries are saved locally until connectivity
+          returns.
         </p>
       </header>
 
       <div className="mt-8">
-        <PlanInquiryForm
+        <VesperaPlanWizard
+          islands={islands}
           sites={sites}
           views={views}
+          routes={routes}
           providers={providers}
           services={services}
+          initialIslandSlug={island}
           initialSiteId={site}
+          initialRouteSlug={route}
           initialProviderId={provider}
         />
       </div>
@@ -74,7 +97,12 @@ async function PlanPageContent({
 export default function PlanPage({
   searchParams,
 }: {
-  searchParams: Promise<{ site?: string; provider?: string }>;
+  searchParams: Promise<{
+    island?: string;
+    site?: string;
+    route?: string;
+    provider?: string;
+  }>;
 }) {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -83,7 +111,7 @@ export default function PlanPage({
         <Suspense
           fallback={
             <div className="mx-auto max-w-6xl px-4 py-16 text-sm text-foreground/70 sm:px-6 lg:px-8">
-              Loading trip planner...
+              Loading Vespera trip planner...
             </div>
           }
         >

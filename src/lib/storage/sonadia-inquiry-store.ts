@@ -1,6 +1,7 @@
 /**
- * Durable IndexedDB + localStorage-fallback store for Sonadia visitor inquiries.
- * Preserves offline inquiries with an idempotencyKey until confirmed by /api/inquiries.
+ * Durable IndexedDB + localStorage-fallback store for Islevia visitor inquiries.
+ * Preserves existing Sonadia and Vespera offline inquiries with an idempotencyKey
+ * until confirmed by /api/inquiries, with bounded retries, backoff, and crash recovery.
  */
 
 export type LocalInquiryState =
@@ -13,6 +14,8 @@ export type LocalInquiryState =
 export interface LocalSonadiaInquiryRecord {
   readonly idempotencyKey: string;
   readonly referenceCode: string | null;
+  readonly islandSlug?: string | null;
+  readonly islandName?: string | null;
   readonly siteId: string;
   readonly siteName: string;
   readonly viewId: string | null;
@@ -31,8 +34,21 @@ export interface LocalSonadiaInquiryRecord {
   readonly message: string | null;
   readonly state: LocalInquiryState;
   readonly lastError: string | null;
+  readonly attempts?: number;
+  readonly lastAttemptAt?: string | null;
+  readonly nextRetryAt?: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
+}
+
+export type LocalInquiryRecord = LocalSonadiaInquiryRecord;
+
+export const MAX_SYNC_ATTEMPTS = 5;
+const BACKOFF_SCHEDULE_MS = [5_000, 15_000, 45_000, 120_000, 300_000] as const;
+
+export function getRetryBackoffMs(attempts: number): number {
+  const index = Math.max(0, Math.min(attempts - 1, BACKOFF_SCHEDULE_MS.length - 1));
+  return BACKOFF_SCHEDULE_MS[index];
 }
 
 const DB_NAME = "islevia_sonadia_inquiries_db";
@@ -52,16 +68,25 @@ export function classifyInquirySyncHttpOutcome(
   nextState: Extract<LocalInquiryState, "submitted" | "failed" | "needs_attention">;
   referenceCode: string | null;
   errorMessage: string | null;
+  retryable: boolean;
 } {
   if (statusCode >= 200 && statusCode < 300 && payload.ok && payload.referenceCode) {
     return {
       nextState: "submitted",
       referenceCode: payload.referenceCode,
       errorMessage: null,
+      retryable: false,
     };
   }
 
-  if (statusCode === 400 || statusCode === 409) {
+  // Permanent validation, security, or idempotency-conflict outcomes
+  if (
+    statusCode === 400 ||
+    statusCode === 403 ||
+    statusCode === 404 ||
+    statusCode === 409 ||
+    statusCode === 422
+  ) {
     return {
       nextState: "needs_attention",
       referenceCode: null,
@@ -69,9 +94,11 @@ export function classifyInquirySyncHttpOutcome(
         payload.message ||
         payload.errors?.[0] ||
         "Inquiry needs review before resubmitting.",
+      retryable: false,
     };
   }
 
+  // Retryable server/rate-limit/transient outcomes (429, 5xx)
   return {
     nextState: "failed",
     referenceCode: null,
@@ -79,6 +106,7 @@ export function classifyInquirySyncHttpOutcome(
       payload.message ||
       payload.errors?.[0] ||
       "Server could not confirm the inquiry right now.",
+    retryable: true,
   };
 }
 
@@ -171,40 +199,142 @@ export async function saveLocalSonadiaInquiry(
   saveFallback([record, ...current]);
 }
 
-let syncInFlight: Promise<{
-  synced: number;
-  failed: number;
-  needsAttention: number;
-}> | null = null;
+export interface SyncSummary {
+  readonly synced: number;
+  readonly failed: number;
+  readonly needsAttention: number;
+  readonly skippedBackoff: number;
+}
 
-export async function syncQueuedSonadiaInquiries(): Promise<{
-  synced: number;
-  failed: number;
-  needsAttention: number;
-}> {
+export interface SyncTransportOptions {
+  readonly manual?: boolean;
+  readonly targetIdempotencyKey?: string;
+  readonly now?: Date;
+  readonly fetchImpl?: typeof fetch;
+  readonly loadRecords?: () => Promise<LocalSonadiaInquiryRecord[]>;
+  readonly saveRecord?: (record: LocalSonadiaInquiryRecord) => Promise<void>;
+}
+
+function isEligibleForSync(
+  record: LocalSonadiaInquiryRecord,
+  options: { manual: boolean; targetIdempotencyKey?: string; nowMs: number },
+): boolean {
+  if (
+    options.targetIdempotencyKey &&
+    record.idempotencyKey !== options.targetIdempotencyKey
+  ) {
+    return false;
+  }
+
+  if (record.state === "submitted" || record.state === "needs_attention") {
+    return false;
+  }
+
+  // Interrupted syncs ("submitting") and "queued_offline" are always eligible.
+  if (record.state === "queued_offline" || record.state === "submitting") {
+    return true;
+  }
+
+  // "failed" records obey manual bypass or bounded backoff.
+  if (options.manual) {
+    return true;
+  }
+
+  const attempts = record.attempts ?? 0;
+  if (attempts >= MAX_SYNC_ATTEMPTS) {
+    return false;
+  }
+
+  if (record.nextRetryAt) {
+    const retryAtMs = Date.parse(record.nextRetryAt);
+    if (!Number.isNaN(retryAtMs) && retryAtMs > options.nowMs) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+let syncInFlight: Promise<SyncSummary> | null = null;
+
+export async function syncQueuedInquiriesWithTransport(
+  options: SyncTransportOptions = {},
+): Promise<SyncSummary> {
   if (syncInFlight) {
     return syncInFlight;
   }
 
+  const manual = Boolean(options.manual);
+  const now = options.now ?? new Date();
+  const nowMs = now.getTime();
+  const nowIso = now.toISOString();
+  const fetchFn =
+    options.fetchImpl ??
+    (typeof fetch !== "undefined" ? fetch.bind(globalThis) : undefined);
+  const loadFn = options.loadRecords ?? loadLocalSonadiaInquiries;
+  const saveFn = options.saveRecord ?? saveLocalSonadiaInquiry;
+
+  if (!fetchFn) {
+    return { synced: 0, failed: 0, needsAttention: 0, skippedBackoff: 0 };
+  }
+
   syncInFlight = (async () => {
-    const all = await loadLocalSonadiaInquiries();
-    const pending = all
-      .filter((r) => r.state === "queued_offline" || r.state === "failed")
+    const all = await loadFn();
+
+    // Recover interrupted "submitting" records safely before processing
+    const normalized: LocalSonadiaInquiryRecord[] = [];
+    for (const r of all) {
+      if (r.state === "submitting") {
+        const recovered: LocalSonadiaInquiryRecord = {
+          ...r,
+          state: "queued_offline",
+          lastError: r.lastError ?? "Recovered interrupted submission.",
+          updatedAt: nowIso,
+        };
+        await saveFn(recovered);
+        normalized.push(recovered);
+      } else {
+        normalized.push(r);
+      }
+    }
+
+    const candidates = normalized
+      .filter((r) =>
+        r.state === "queued_offline" || r.state === "failed",
+      )
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
     let synced = 0;
     let failed = 0;
     let needsAttention = 0;
+    let skippedBackoff = 0;
 
-    for (const item of pending) {
-      await saveLocalSonadiaInquiry({
+    for (const item of candidates) {
+      if (
+        !isEligibleForSync(item, {
+          manual,
+          targetIdempotencyKey: options.targetIdempotencyKey,
+          nowMs,
+        })
+      ) {
+        if (item.state === "failed") {
+          skippedBackoff += 1;
+        }
+        continue;
+      }
+
+      const nextAttempts = manual ? 1 : (item.attempts ?? 0) + 1;
+
+      await saveFn({
         ...item,
         state: "submitting",
-        updatedAt: new Date().toISOString(),
+        attempts: nextAttempts,
+        lastAttemptAt: nowIso,
+        updatedAt: nowIso,
       });
 
       try {
-        const res = await fetch("/api/inquiries", {
+        const res = await fetchFn("/api/inquiries", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -236,31 +366,77 @@ export async function syncQueuedSonadiaInquiries(): Promise<{
         const outcome = classifyInquirySyncHttpOutcome(res.status, payload);
         if (outcome.nextState === "submitted") {
           synced += 1;
-        } else if (outcome.nextState === "needs_attention") {
+          await saveFn({
+            ...item,
+            referenceCode: outcome.referenceCode ?? item.referenceCode,
+            state: "submitted",
+            lastError: null,
+            attempts: nextAttempts,
+            lastAttemptAt: nowIso,
+            nextRetryAt: null,
+            updatedAt: nowIso,
+          });
+        } else if (
+          outcome.nextState === "needs_attention" ||
+          (!manual && nextAttempts >= MAX_SYNC_ATTEMPTS)
+        ) {
           needsAttention += 1;
+          await saveFn({
+            ...item,
+            state: "needs_attention",
+            lastError:
+              outcome.errorMessage ??
+              "Maximum automatic retry attempts reached. Please review and retry manually.",
+            attempts: nextAttempts,
+            lastAttemptAt: nowIso,
+            nextRetryAt: null,
+            updatedAt: nowIso,
+          });
         } else {
           failed += 1;
+          await saveFn({
+            ...item,
+            state: "failed",
+            lastError: outcome.errorMessage,
+            attempts: nextAttempts,
+            lastAttemptAt: nowIso,
+            nextRetryAt: new Date(
+              nowMs + getRetryBackoffMs(nextAttempts),
+            ).toISOString(),
+            updatedAt: nowIso,
+          });
         }
-
-        await saveLocalSonadiaInquiry({
-          ...item,
-          referenceCode: outcome.referenceCode ?? item.referenceCode,
-          state: outcome.nextState,
-          lastError: outcome.errorMessage,
-          updatedAt: new Date().toISOString(),
-        });
       } catch {
-        failed += 1;
-        await saveLocalSonadiaInquiry({
-          ...item,
-          state: "failed",
-          lastError: "Network unreachable during sync.",
-          updatedAt: new Date().toISOString(),
-        });
+        if (!manual && nextAttempts >= MAX_SYNC_ATTEMPTS) {
+          needsAttention += 1;
+          await saveFn({
+            ...item,
+            state: "needs_attention",
+            lastError:
+              "Network unreachable after maximum automatic attempts. Retry manually when online.",
+            attempts: nextAttempts,
+            lastAttemptAt: nowIso,
+            nextRetryAt: null,
+            updatedAt: nowIso,
+          });
+        } else {
+          failed += 1;
+          await saveFn({
+            ...item,
+            state: "failed",
+            lastError: "Network unreachable during sync.",
+            attempts: nextAttempts,
+            lastAttemptAt: nowIso,
+            nextRetryAt: new Date(
+              nowMs + getRetryBackoffMs(nextAttempts),
+            ).toISOString(),
+            updatedAt: nowIso,
+          });
+        }
       }
     }
 
-    return { synced, failed, needsAttention };
+    return { synced, failed, needsAttention, skippedBackoff };
   })();
 
   try {
@@ -268,4 +444,19 @@ export async function syncQueuedSonadiaInquiries(): Promise<{
   } finally {
     syncInFlight = null;
   }
+}
+
+export async function syncQueuedSonadiaInquiries(
+  options: { manual?: boolean; targetIdempotencyKey?: string } = {},
+): Promise<SyncSummary> {
+  return syncQueuedInquiriesWithTransport(options);
+}
+
+export async function retryLocalInquiry(
+  idempotencyKey: string,
+): Promise<SyncSummary> {
+  return syncQueuedInquiriesWithTransport({
+    manual: true,
+    targetIdempotencyKey: idempotencyKey,
+  });
 }

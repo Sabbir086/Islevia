@@ -2,11 +2,14 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const SITE_TITLE =
-  "Islevia — Smart Island Discovery & Weather-Aware Trip Planner";
+  "Islevia — Vespera Archipelago | Discover Beyond the Shore.";
 const SITE_DESCRIPTION =
-  "Islevia is an offline-capable island discovery and trip-planning platform designed to make coastal exploration more informed and accessible.";
+  "Islevia is an offline-first, weather-aware digital intelligence and discovery platform for the fictional Vespera Archipelago (Niltir, Mossreach, Tideglass, Rainhaven).";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   manifest: "/manifest.webmanifest",
@@ -17,8 +20,8 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/hero/sonadia-beach-hero.webp",
-        alt: "Sonadia Beach, Bangladesh — Islevia",
+        url: "/images/hero/vespera-hero.webp",
+        alt: "Vespera Archipelago landscape — Islevia",
       },
     ],
   },
@@ -26,7 +29,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/hero/sonadia-beach-hero.webp"],
+    images: ["/images/hero/vespera-hero.webp"],
   },
 };
 

@@ -4,25 +4,31 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 export function SiteFooter() {
   return (
     <footer className="border-t border-border-subtle bg-surface-soft/70">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-foreground/75 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <div className="space-y-1.5">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-10 text-xs text-foreground/75 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="space-y-2">
           <BrandLogo className="h-8 w-auto" />
           <p className="text-sm font-semibold text-foreground">
-            Islevia — Sonadia Island Discovery &amp; Trip Planner
+            Islevia — The Digital Intelligence Platform for Vespera Archipelago
           </p>
-          <p>Discover Beyond the Shore. Sonadia Island, Bangladesh.</p>
+          <p>Discover Beyond the Shore. Simulated fictional island ecosystem.</p>
         </div>
 
-        <div className="flex flex-col gap-2 sm:items-end sm:text-right">
+        <div className="flex flex-col gap-2.5 sm:items-end sm:text-right">
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-4">
             <Link href="/" className="font-medium text-forest hover:underline">
               Home
             </Link>
             <Link
-              href="/sonadia"
+              href="/islands"
               className="font-medium text-forest hover:underline"
             >
-              Sonadia Island
+              Islands
+            </Link>
+            <Link
+              href="/routes"
+              className="font-medium text-forest hover:underline"
+            >
+              Routes
             </Link>
             <Link
               href="/conditions"
@@ -40,7 +46,7 @@ export function SiteFooter() {
               href="/plan"
               className="font-medium text-forest hover:underline"
             >
-              Plan a Trip
+              Plan Journey
             </Link>
             <Link
               href="/requests"
@@ -50,9 +56,9 @@ export function SiteFooter() {
             </Link>
           </nav>
           <p className="max-w-md leading-relaxed">
-            Unverified draft site records are explicitly marked until confirmed
-            with local sources. Not a maritime navigation system or safety
-            clearance.
+            All Vespera islands, routes, operators, and environmental conditions
+            are simulated fictional demo data — not a real-world maritime
+            navigation system or safety clearance.
           </p>
         </div>
       </div>
