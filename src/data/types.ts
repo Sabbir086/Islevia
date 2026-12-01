@@ -1,5 +1,5 @@
 /**
- * Core domain data types for the DwipPath Vespera Edition prototype.
+ * Core domain data types for the Islevia (Vespera Edition) prototype.
  * All entities, routes, operators, and weather conditions are fictional and simulated.
  */
 

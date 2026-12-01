@@ -44,7 +44,7 @@ export function HeroSection({
                   className="h-2 w-2 rounded-full bg-emerald"
                   aria-hidden="true"
                 />
-                Vespera Fictional Archipelago · Simulated Demo
+                Islevia · Vespera Edition · Discover Beyond the Shore.
               </span>
 
               <h1 className="text-3xl font-semibold tracking-tight text-background sm:text-4xl lg:text-5xl">

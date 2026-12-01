@@ -1,4 +1,4 @@
-# DwipPath — Demo Script & Devpost Submission Draft
+# Islevia — Demo Script & Devpost Submission Draft
 
 > **Submission Status:** Draft prepared from implemented and verified code. Items marked `TO VERIFY FROM OFFICIAL DEVPOST SCENARIO` must be checked against the official Devpost page before submitting.
 
@@ -7,13 +7,13 @@
 ## 1. Devpost Submission Draft
 
 ### Project Name
-**DwipPath — Vespera Edition**
+**Islevia — Smart Island Discovery & Weather-Aware Trip Planner** *(Vespera Edition)*
 
-### One-Line Pitch
-A nature-first island discovery and offline-capable trip-request prototype for Vespera's fictional islands, featuring deterministic travel advisories and a local Visitor ↔ Boat Operator workflow.
+### Tagline
+**Discover Beyond the Shore.**
 
 ### Project Summary
-**DwipPath** is a nature-first, offline-capable trip-planning prototype for Vespera's fictional islands. It helps visitors explore destinations, review simulated travel conditions, understand transparent rule-based advisories, and send boat requests to a local demo operator workflow.
+Islevia is an offline-capable island discovery and trip-planning platform designed to make coastal exploration more informed and accessible. In this Vespera Edition prototype, visitors explore fictional islands, review simulated travel conditions, understand transparent rule-based advisories, and send boat requests to a local demo operator workflow.
 
 ### What It Does
 - Presents 4 fictional Vespera island destinations (`Niltir`, `Mossreach`, `Tideglass`, `Rainhaven`) and 4 seeded routes from `Vespera Mainland Landing`.
@@ -23,7 +23,7 @@ A nature-first island discovery and offline-capable trip-request prototype for V
 - Caches the app shell and local visuals with a Service Worker and persists requests and an idempotent sync queue in IndexedDB.
 
 ### How It Was Built
-Built with Next.js (App Router), React, TypeScript (strict), and Tailwind CSS. The advisory engine is a pure TypeScript rule evaluator with zero LLM or external weather API calls. Offline resilience uses a custom Service Worker (`public/sw.js`), Web App Manifest (`src/app/manifest.ts`), and IndexedDB (`dwippath_vespera_db`) that synchronizes queued offline requests into the same browser's local demo operator inbox.
+Built with Next.js (App Router), React, TypeScript (strict), and Tailwind CSS. The advisory engine is a pure TypeScript rule evaluator with zero LLM or external weather API calls. Offline resilience uses a custom Service Worker (`public/sw.js`), Web App Manifest (`src/app/manifest.ts`), and IndexedDB (`dwippath_vespera_db`, retained for compatibility) that synchronizes queued offline requests into the same browser's local demo operator inbox.
 
 ### Scenario Connection
 - *Provisional notes from project brief (verify exact official wording before submission):*
@@ -39,7 +39,7 @@ All Vespera entities and conditions are fictional and simulated. Advisory thresh
 
 ## 2. Demo Video Walkthrough (Target: 2–3 Minutes)
 
-1. **0:00–0:20 — Problem & Setting:** Introduce DwipPath for Vespera's fictional islands (mentioning the three provisional challenges: weather risk, monsoon conditions, and unreliable connectivity).
+1. **0:00–0:20 — Problem & Setting:** Introduce **Islevia** (*Discover Beyond the Shore.*) for Vespera's fictional islands (mentioning the three provisional challenges: weather risk, monsoon conditions, and unreliable connectivity).
 2. **0:20–0:45 — Explore & Plan:** Show the hero landscape, browse the 4 island cards, select **Niltir**, and set date, party size (`2`), and **Day trip**.
 3. **0:45–1:15 — Simulated Conditions & Deterministic Advisory:** Show the **SIMULATED** badge, source/time, and **Calm** (`Favourable`). Switch to **Monsoon** (`Caution`) and **Storm** (`Unfavourable`), open **"Why this result?"**, then switch to **Stale / Missing** (`Cannot assess`). State clearly that thresholds are illustrative demo rules, not real maritime guidance.
 4. **1:15–1:45 — Visitor ↔ Boat Operator Workflow:** Submit a request (`Pending`), switch to **Boat Operator** via the header role switcher, **Confirm** the request, and switch back to **Visitor** to show **Confirmed** and its status history.

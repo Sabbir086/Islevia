@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "DwipPath — Vespera Edition",
-    short_name: "DwipPath",
+    name: "Islevia — Vespera Edition",
+    short_name: "Islevia",
     description:
-      "Nature-first island discovery and offline-capable trip-request prototype for Vespera's fictional islands.",
+      "Islevia is an offline-capable island discovery and trip-planning platform designed to make coastal exploration more informed and accessible.",
     start_url: "/",
     display: "standalone",
     background_color: "#FAFCF8",

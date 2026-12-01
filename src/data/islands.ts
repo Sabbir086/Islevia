@@ -13,7 +13,7 @@ export const HARBOURS: readonly Harbour[] = [
 ] as const;
 
 /**
- * Fictional Vespera island catalogue for the DwipPath prototype.
+ * Fictional Vespera island catalogue for the Islevia prototype.
  * All names, regions, and descriptions are illustrative and simulated.
  */
 export const ISLANDS: readonly Island[] = [

@@ -1,9 +1,10 @@
-const SHELL_CACHE = "dwippath-shell-v2";
-const RUNTIME_CACHE = "dwippath-runtime-v2";
+const SHELL_CACHE = "islevia-shell-v1";
+const RUNTIME_CACHE = "islevia-runtime-v1";
 
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
+  "/branding/islevia-logo.png",
   "/icons/icon-192.svg",
   "/icons/icon-512.svg",
   "/images/hero/vespera-hero.webp",

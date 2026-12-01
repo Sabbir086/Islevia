@@ -1,7 +1,7 @@
 import type { AdvisoryPolicy, AdvisoryPolicySummary } from "./types";
 
 /**
- * Provisional demo-only thresholds for the DwipPath Vespera prototype.
+ * Provisional demo-only thresholds for the Islevia (Vespera Edition) prototype.
  * NOTE: Illustrative demo thresholds only; not a maritime safety standard.
  */
 export const DEMO_ADVISORY_POLICY: AdvisoryPolicy = {

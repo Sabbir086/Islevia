@@ -1,8 +1,11 @@
-# DwipPath — Vespera Edition
+# Islevia — Smart Island Discovery & Weather-Aware Trip Planner
 
-**One-sentence pitch:** DwipPath helps visitors explore Vespera's fictional islands, understand simulated travel conditions through transparent rules, view boat routes, and send boat requests—while preserving requests in a local offline queue during connectivity loss.
+![Islevia logo](./public/branding/islevia-logo.png)
 
-> **Simulated Prototype Notice:** All Vespera islands, harbours, routes, boat operators, and weather/sea-state conditions in this repository are **fictional and simulated**. Advisory thresholds are **illustrative demo values only**, not a certified maritime safety standard. There is **no real backend, live weather API, or cross-device server sync** in this MVP.
+> **Discover Beyond the Shore.**  
+> Islevia is an offline-capable island discovery and trip-planning platform designed to make coastal exploration more informed and accessible.
+
+> **Simulated Prototype Notice:** All Vespera islands, harbours, routes, boat operators, and weather/sea-state conditions in this repository are **fictional and simulated**. Advisory thresholds are **illustrative demo values only**, not a certified maritime safety standard. There is **no real backend, live weather API, or cross-device server sync** in this MVP. *(Note: This project was formerly developed under the working title DwipPath; internal storage keys `dwippath_vespera_db` and `dwippath.vespera.*` are preserved for backward compatibility.)*
 
 ---
 
@@ -14,7 +17,7 @@ Island travel planning breaks down when weather shifts rapidly, seasonal monsoon
 
 ---
 
-## What DwipPath Does (MVP Scope)
+## What Islevia Does (MVP Scope)
 
 1. **Seeded Destination & Route Catalogue:** 4 fictional Vespera islands (`Niltir`, `Mossreach`, `Tideglass`, `Rainhaven`), 1 mainland departure harbour (`Vespera Mainland Landing`), 4 ordered routes, and 3 demo boat operators.
 2. **Simulated Conditions Dashboard:** Displays sustained wind (`knots`), wind gusts (`knots`), rainfall (`mm/hour`), and wave height (`metres`) with source label, observation timestamp, and interactive demo controls (`Calm`, `Monsoon`, `Storm`, `Stale / Missing`).
@@ -49,19 +52,19 @@ Verified against [package.json](./package.json):
 ```text
 src/
   app/
-    layout.tsx              # Root metadata, viewport themeColor
+    layout.tsx              # Root metadata, Open Graph, Twitter, viewport themeColor
     page.tsx                # Entry page rendering VisitorExperience
-    globals.css             # Nature-first palette tokens
+    globals.css             # Islevia nature-first palette tokens
     manifest.ts             # Web App Manifest (/manifest.webmanifest)
   components/
-    layout/                 # SiteHeader (with Demo Role Switcher & Online/Offline pill), SiteFooter
+    layout/                 # SiteHeader (Islevia logo, Demo Role Switcher, Online/Offline pill), SiteFooter
     islands/                # HeroSection, FeaturedIslandsSection
     trip-planner/           # TripPlannerSection
     conditions/             # ConditionsAdvisorySection
     routes/                 # RoutePreviewSection
     requests/               # MyRequestsSection
     operator/               # OperatorWorkspace
-    ui/                     # SafeImage, RequestStatusBadge
+    ui/                     # BrandLogo, SafeImage, RequestStatusBadge
     VisitorExperience.tsx   # Client state & offline/sync coordinator
   data/                     # Fictional islands, harbours, routes, operators, condition profiles
   domain/
@@ -72,9 +75,10 @@ src/
     offline/                # Queue processor (idempotency lock) & Service Worker registration
   tests/                    # Automated unit & integration tests (34 tests)
 public/
-  sw.js                     # Versioned app-shell & asset caching Service Worker
+  sw.js                     # Versioned app-shell & asset caching Service Worker (islevia-shell-v1)
+  branding/                 # Islevia logo (islevia-logo.png)
   icons/                    # App icons (SVG)
-  images/                   # Hero & island illustrative SVG landscapes
+  images/                   # Hero & island landscape .webp + .svg assets
 docs/
   SCENARIO_VERIFICATION.md  # Official Devpost scenario verification checklist
   DEMO_AND_SUBMISSION.md    # Demo script, Devpost draft, AI & asset disclosures
@@ -106,13 +110,6 @@ npm run start       # Serve production build locally (recommended for PWA/SW tes
 
 *(Note: `package.json` uses `next build --webpack` for reliable production builds in this environment.)*
 
-### Vercel Deployment Checklist
-
-1. Push the repository to a Git provider.
-2. Import into Vercel as a Next.js project (`npm run build`, `.next` output).
-3. No environment variables or external API secrets are required.
-4. *(No public deployment URL is claimed in this repository until deployed and verified.)*
-
 ---
 
 ## Advisory Logic & Illustrative Thresholds
@@ -131,7 +128,7 @@ The advisory engine ([src/domain/advisory/evaluate-advisory.ts](./src/domain/adv
 
 ## Offline Architecture & Local-Only Limitation
 
-- **Service Worker (`public/sw.js`):** Pre-caches `/`, `/manifest.webmanifest`, icons, and local landscape SVGs (`dwippath-shell-v1`); uses network-first with cached `/` fallback for navigation and cache-first for static assets (`dwippath-runtime-v1`).
+- **Service Worker (`public/sw.js`):** Pre-caches `/`, `/manifest.webmanifest`, `/branding/islevia-logo.png`, icons, and local `.webp` landscape visuals (`islevia-shell-v1`); uses network-first with cached `/` fallback for navigation and cache-first for static assets (`islevia-runtime-v1`).
 - **IndexedDB (`dwippath_vespera_db` v1):** Stores `requests`, `syncQueue` (with `idempotencyKey`), and `cachedSnapshot` metadata, migrating any legacy `localStorage` records automatically.
 - **Local-Only Sync Limitation:** Because this MVP has no backend, reconnect synchronization moves `Queued offline` requests into the **same browser's local demo operator inbox** as `Pending`. It does **not** send requests to real boat operators or synchronize across devices.
 
@@ -148,6 +145,6 @@ The advisory engine ([src/domain/advisory/evaluate-advisory.ts](./src/domain/adv
 
 ## AI Tooling & Asset Credits
 
-- **AI Development Disclosure:** Assisted by Antigravity / Gemini coding agent for planning, TypeScript/React implementation, test authoring, and documentation review. **The DwipPath application itself does not use AI/LLMs** for weather, routing, or advisory decisions.
+- **AI Development Disclosure:** Assisted by Antigravity / Gemini coding agent for planning, TypeScript/React implementation, test authoring, and documentation review. **The Islevia application itself does not use AI/LLMs** for weather, routing, or advisory decisions.
 - **Third-Party Libraries:** `next`, `react`, `react-dom`, `tailwindcss`, `@tailwindcss/turbopack`, `typescript`, `eslint`, `eslint-config-next`.
-- **Visual Assets:** All landscape and icon SVGs in `public/images/` and `public/icons/` are original local assets created for this prototype (no external hotlinks or third-party stock photos).
+- **Visual Assets:** Supplied `islevia-logo.png` in `public/branding/`, local `.webp` island/hero photography in `public/images/`, and SVG icons in `public/icons/`.

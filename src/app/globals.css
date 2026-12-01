@@ -6,6 +6,8 @@
   --surface-soft: #F0F7EF;
   --accent-forest: #14532D;
   --accent-emerald: #16A34A;
+  --accent-teal: #0D9488;
+  --accent-sand: #F5D58A;
   --accent-lime: #84CC16;
   --border-subtle: #DCE8DA;
 }
@@ -16,6 +18,8 @@
   --color-surface-soft: var(--surface-soft);
   --color-forest: var(--accent-forest);
   --color-emerald: var(--accent-emerald);
+  --color-teal: var(--accent-teal);
+  --color-sand: var(--accent-sand);
   --color-lime: var(--accent-lime);
   --color-border-subtle: var(--border-subtle);
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

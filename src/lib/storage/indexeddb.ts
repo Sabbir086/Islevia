@@ -3,7 +3,7 @@ import type { BoatRequest } from "../../domain/requests/index";
 import { loadStoredRequests, saveStoredRequests } from "./request-storage";
 
 /**
- * IndexedDB persistence layer for DwipPath Vespera Edition.
+ * IndexedDB persistence layer for Islevia (Vespera Edition).
  * Stores:
  * - `requests`: BoatRequest records (keyPath: "id")
  * - `syncQueue`: Offline queue items with idempotencyKey (keyPath: "queueId")

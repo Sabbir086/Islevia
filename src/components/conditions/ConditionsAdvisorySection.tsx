@@ -162,7 +162,7 @@ export function ConditionsAdvisorySection({
             {selectedIsland.name} crossing conditions
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/75 sm:text-base">
-            Evaluated deterministically by the DwipPath rule engine using
+            Evaluated deterministically by the Islevia rule engine using
             seeded demo scenarios—never live weather or AI guesses.
           </p>
         </div>
@@ -318,7 +318,7 @@ export function ConditionsAdvisorySection({
         </summary>
         <div className="mt-4 space-y-4 text-sm text-foreground/85">
           <p className="leading-relaxed">
-            DwipPath evaluates completeness and freshness first (maximum age{" "}
+            Islevia evaluates completeness and freshness first (maximum age{" "}
             <strong>{policySummary.maxAgeHours} hours</strong>), then checks
             unfavourable hard-stops, then caution thresholds. Missing or stale
             readings always produce <strong>Cannot assess</strong>.
