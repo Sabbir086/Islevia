@@ -12,6 +12,7 @@
     "src/domain/**/*.ts",
     "src/lib/storage/**/*.ts",
     "src/lib/offline/queue-processor.ts",
+    "src/lib/supabase/**/*.ts",
     "src/tests/**/*.ts"
   ]
 }

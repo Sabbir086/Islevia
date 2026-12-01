@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function SiteFooter() {
@@ -7,18 +8,53 @@ export function SiteFooter() {
         <div className="space-y-1.5">
           <BrandLogo className="h-8 w-auto" />
           <p className="text-sm font-semibold text-foreground">
-            Islevia — Vespera Edition
+            Islevia — Sonadia Island Discovery &amp; Trip Planner
           </p>
-          <p>
-            Discover Beyond the Shore. Illustrative island visuals and seeded
-            demo data only.
+          <p>Discover Beyond the Shore. Sonadia Island, Bangladesh.</p>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:items-end sm:text-right">
+          <nav aria-label="Footer navigation" className="flex flex-wrap gap-4">
+            <Link href="/" className="font-medium text-forest hover:underline">
+              Home
+            </Link>
+            <Link
+              href="/sonadia"
+              className="font-medium text-forest hover:underline"
+            >
+              Sonadia Island
+            </Link>
+            <Link
+              href="/conditions"
+              className="font-medium text-forest hover:underline"
+            >
+              Conditions
+            </Link>
+            <Link
+              href="/providers"
+              className="font-medium text-forest hover:underline"
+            >
+              Providers
+            </Link>
+            <Link
+              href="/plan"
+              className="font-medium text-forest hover:underline"
+            >
+              Plan a Trip
+            </Link>
+            <Link
+              href="/requests"
+              className="font-medium text-forest hover:underline"
+            >
+              My Requests
+            </Link>
+          </nav>
+          <p className="max-w-md leading-relaxed">
+            Unverified draft site records are explicitly marked until confirmed
+            with local sources. Not a maritime navigation system or safety
+            clearance.
           </p>
         </div>
-        <p className="max-w-md leading-relaxed sm:text-right">
-          Simulated prototype using fictional Vespera islands, routes,
-          operators, and weather profiles. Not a maritime navigation system,
-          weather service, or safety clearance.
-        </p>
       </div>
     </footer>
   );

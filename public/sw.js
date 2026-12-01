@@ -1,17 +1,26 @@
-const SHELL_CACHE = "islevia-shell-v1";
-const RUNTIME_CACHE = "islevia-runtime-v1";
+const SHELL_CACHE = "islevia-shell-v7";
+const RUNTIME_CACHE = "islevia-runtime-v7";
 
 const PRECACHE_URLS = [
   "/",
+  "/sonadia",
+  "/sonadia/north",
+  "/sonadia/south",
+  "/sonadia/east",
+  "/sonadia/west",
+  "/conditions",
+  "/providers",
+  "/plan",
+  "/requests",
   "/manifest.webmanifest",
   "/branding/islevia-logo.png",
+  "/images/hero/sonadia-beach-hero.webp",
+  "/images/sites/north-coastal-trees-and-shelter.webp",
+  "/images/sites/south-red-crab-beach.webp",
+  "/images/sites/east-sunset-beach-camping.webp",
+  "/images/sites/west-open-coastal-grassland.webp",
   "/icons/icon-192.svg",
   "/icons/icon-512.svg",
-  "/images/hero/vespera-hero.webp",
-  "/images/islands/niltir.webp",
-  "/images/islands/mossreach.webp",
-  "/images/islands/tideglass.webp",
-  "/images/islands/rainhaven.webp",
 ];
 
 self.addEventListener("install", (event) => {

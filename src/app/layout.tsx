@@ -17,8 +17,8 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/hero/vespera-hero.webp",
-        alt: "Islevia — Vespera coastal island landscape",
+        url: "/images/hero/sonadia-beach-hero.webp",
+        alt: "Sonadia Beach, Bangladesh — Islevia",
       },
     ],
   },
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/images/hero/vespera-hero.webp"],
+    images: ["/images/hero/sonadia-beach-hero.webp"],
   },
 };
 
@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
       </body>
