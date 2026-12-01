@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/branding/islevia-logo.png",
+    shortcut: "/branding/islevia-logo.png",
+    apple: "/branding/islevia-logo.png",
+  },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
