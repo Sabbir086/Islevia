@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Illustrative coastal placeholder for Rainhaven">
+  <defs>
+    <linearGradient id="rain-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DCE8DA" />
+      <stop offset="100%" stop-color="#C3D9C1" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#rain-sky)" />
+  <path d="M0 295 Q190 190 390 275 T800 250 L800 365 L0 365 Z" fill="#14532D" fill-opacity="0.6" />
+  <path d="M0 340 Q260 270 520 335 T800 315 L800 375 L0 375 Z" fill="#17251D" fill-opacity="0.45" />
+  <rect y="365" width="800" height="135" fill="#14532D" fill-opacity="0.38" />
+  <path d="M120 90 L105 140 M260 75 L245 125 M430 95 L415 145 M610 80 L595 130" stroke="#14532D" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round" />
+</svg>

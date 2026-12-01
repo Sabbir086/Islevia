@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="DwipPath app icon">
+  <rect width="192" height="192" rx="40" fill="#14532D" />
+  <path d="M28 124 Q64 90 100 116 T164 106 L164 138 L28 138 Z" fill="#16A34A" fill-opacity="0.55" />
+  <circle cx="136" cy="58" r="16" fill="#84CC16" />
+  <text x="96" y="108" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="54" font-weight="700" fill="#FAFCF8">DP</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": ".test-dist",
+    "rootDir": "src"
+  },
+  "include": [
+    "src/data/**/*.ts",
+    "src/domain/**/*.ts",
+    "src/lib/storage/**/*.ts",
+    "src/lib/offline/queue-processor.ts",
+    "src/tests/**/*.ts"
+  ]
+}

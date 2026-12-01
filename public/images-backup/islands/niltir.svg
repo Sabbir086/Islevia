@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Illustrative coastal placeholder for Niltir">
+  <defs>
+    <linearGradient id="niltir-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0F7EF" />
+      <stop offset="100%" stop-color="#D7EAD5" />
+    </linearGradient>
+    <linearGradient id="niltir-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14532D" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#14532D" stop-opacity="0.52" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#niltir-sky)" />
+  <circle cx="640" cy="110" r="38" fill="#84CC16" fill-opacity="0.45" />
+  <path d="M0 300 Q160 220 340 285 T800 265 L800 355 L0 355 Z" fill="#16A34A" fill-opacity="0.32" />
+  <path d="M90 345 Q260 235 450 325 T760 315 L760 365 L90 365 Z" fill="#14532D" fill-opacity="0.72" />
+  <rect y="350" width="800" height="150" fill="url(#niltir-sea)" />
+  <path d="M60 400 Q220 385 380 400 T740 395" stroke="#FAFCF8" stroke-opacity="0.55" stroke-width="3" fill="none" />
+</svg>

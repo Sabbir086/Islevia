@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Illustrative coastal placeholder for Mossreach">
+  <defs>
+    <linearGradient id="moss-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAFCF8" />
+      <stop offset="100%" stop-color="#CBE3CC" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#moss-sky)" />
+  <path d="M0 280 Q210 175 430 270 T800 245 L800 370 L0 370 Z" fill="#14532D" fill-opacity="0.48" />
+  <path d="M120 365 Q300 210 510 335 T800 310 L800 380 L120 380 Z" fill="#14532D" fill-opacity="0.82" />
+  <rect y="370" width="800" height="130" fill="#16A34A" fill-opacity="0.22" />
+  <ellipse cx="320" cy="368" rx="180" ry="12" fill="#84CC16" fill-opacity="0.35" />
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Illustrative misty archipelago landscape of Vespera">
+  <defs>
+    <linearGradient id="vespera-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7F2E5" />
+      <stop offset="55%" stop-color="#CFE4CE" />
+      <stop offset="100%" stop-color="#FAFCF8" />
+    </linearGradient>
+    <linearGradient id="vespera-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14532D" stop-opacity="0.34" />
+      <stop offset="50%" stop-color="#14532D" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#17251D" stop-opacity="0.82" />
+    </linearGradient>
+    <linearGradient id="vespera-ridge-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#14532D" stop-opacity="0.48" />
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#vespera-sky)" />
+  <circle cx="1220" cy="195" r="78" fill="#84CC16" fill-opacity="0.24" />
+  <circle cx="1220" cy="195" r="46" fill="#FAFCF8" fill-opacity="0.65" />
+  <!-- Distant archipelago ridges -->
+  <path d="M0 490 Q240 330 520 445 T1040 390 T1600 450 L1600 590 L0 590 Z" fill="url(#vespera-ridge-far)" />
+  <!-- Mid-ground forested island -->
+  <path d="M180 560 Q470 340 780 485 T1380 430 L1600 500 L1600 600 L180 600 Z" fill="#14532D" fill-opacity="0.72" />
+  <!-- Foreground headland -->
+  <path d="M0 535 Q190 430 430 555 L430 620 L0 620 Z" fill="#17251D" fill-opacity="0.78" />
+  <!-- Calm coastal water -->
+  <rect y="575" width="1600" height="325" fill="url(#vespera-sea)" />
+  <!-- Soft water reflections -->
+  <path d="M120 650 Q380 632 640 650 T1180 644 T1520 652" stroke="#FAFCF8" stroke-opacity="0.35" stroke-width="3" fill="none" />
+  <path d="M240 725 Q540 708 860 725 T1420 718" stroke="#FAFCF8" stroke-opacity="0.22" stroke-width="2.5" fill="none" />
+  <path d="M80 805 Q420 790 760 808 T1380 798" stroke="#FAFCF8" stroke-opacity="0.16" stroke-width="2" fill="none" />
+</svg>
